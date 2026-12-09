@@ -221,11 +221,13 @@
       const webDeepLink = baseLink + formHash;
       const hostAndPath = webDeepLink.replace(/^https?:\/\//i, "");
 
-      // Browser fallback removed so Chrome never redirects to browser on timeout
+      // Package name removed so Android opens the verified AppSheet app instead of Play Store
       const intentLink =
         "intent://" +
         hostAndPath +
-        "#Intent;scheme=https;package=com.appsheet.whitelabel;end";
+        "#Intent;scheme=https;S.browser_fallback_url=" +
+        encodeURIComponent(webDeepLink) +
+        ";end";
 
       numberChooser.style.display = "none";
 
