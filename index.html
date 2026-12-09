@@ -226,14 +226,14 @@
       const webDeepLink = baseLink + formHash;
       const hostAndPath = webDeepLink.replace(/^https?:\/\//i, "");
 
-      // Opens native AppSheet app via Android App Link
-      const appIntentLink =
+      const intentLink =
         "intent://" +
         hostAndPath +
-        "#Intent;scheme=https;end";
+        "#Intent;scheme=https;S.browser_fallback_url=" +
+        encodeURIComponent(webDeepLink) +
+        ";end";
 
-      // Forces Chrome browser directly, bypassing Android App Link interception
-      const chromeBrowserLink =
+      const browserIntentLink =
         "intent://" +
         hostAndPath +
         "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
@@ -248,10 +248,10 @@
       pickedPhone.textContent = phone || "No phone number";
       pickedInfo.style.display = "block";
 
-      openAppBtn.href = appIntentLink;
+      openAppBtn.href = intentLink;
       openAppBtn.style.display = "block";
 
-      browserFallback.href = isAndroid ? chromeBrowserLink : webDeepLink;
+      browserFallback.href = isAndroid ? browserIntentLink : webDeepLink;
       browserFallback.style.display = "block";
 
       const canAutoLaunch =
@@ -259,7 +259,7 @@
 
       if (canAutoLaunch) {
         setStatus("Opening AppSheet app... Or choose an option below.", "success");
-        window.location.href = appIntentLink;
+        window.location.href = intentLink;
       } else {
         setStatus("Contact selected! Tap a button below to open the form.", "success");
       }
