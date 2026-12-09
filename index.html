@@ -46,7 +46,8 @@
       line-height: 1.5;
     }
     button,
-    .open-btn {
+    .open-btn,
+    .browser-btn {
       display: block;
       width: 100%;
       padding: 14px 16px;
@@ -61,7 +62,8 @@
       transition: background 0.15s ease, transform 0.1s ease;
     }
     button:active,
-    .open-btn:active {
+    .open-btn:active,
+    .browser-btn:active {
       transform: scale(0.98);
     }
     #pickBtn:active {
@@ -74,6 +76,16 @@
     }
     .open-btn:active {
       background: #1b5e20;
+    }
+    .browser-btn {
+      margin-top: 10px;
+      background: #2a2a2a;
+      border: 1px solid #454545;
+      color: #ffffff;
+      display: none;
+    }
+    .browser-btn:active {
+      background: #383838;
     }
     #numberChooser {
       display: none;
@@ -123,13 +135,6 @@
       color: #81d4fa;
       margin-top: 3px;
     }
-    #browserFallback {
-      display: none;
-      margin-top: 12px;
-      font-size: 13px;
-      color: #90caf9;
-      text-decoration: underline;
-    }
     #status {
       margin-top: 14px;
       font-size: 13px;
@@ -166,7 +171,7 @@
     </div>
 
     <a id="openAppBtn" class="open-btn" href="#">✅ Open in AppSheet App</a>
-    <a id="browserFallback" href="#">Open in browser instead</a>
+    <a id="browserFallback" class="browser-btn" href="#">🌐 Open in Browser</a>
 
     <div id="status"></div>
   </div>
@@ -221,7 +226,6 @@
       const webDeepLink = baseLink + formHash;
       const hostAndPath = webDeepLink.replace(/^https?:\/\//i, "");
 
-      // Package name removed so Android opens the verified AppSheet app instead of Play Store
       const intentLink =
         "intent://" +
         hostAndPath +
@@ -239,16 +243,16 @@
       openAppBtn.style.display = "block";
 
       browserFallback.href = webDeepLink;
-      browserFallback.style.display = "inline-block";
+      browserFallback.style.display = "block";
 
       const canAutoLaunch =
         Boolean(navigator.userActivation && navigator.userActivation.isActive);
 
       if (canAutoLaunch) {
-        setStatus("Opening AppSheet app...", "success");
+        setStatus("Opening AppSheet app... Or choose an option below.", "success");
         window.location.href = intentLink;
       } else {
-        setStatus("Contact selected! Tap the green button above to open in AppSheet.", "success");
+        setStatus("Contact selected! Tap a button below to open the form.", "success");
       }
     }
 
