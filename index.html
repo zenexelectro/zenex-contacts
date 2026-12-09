@@ -233,14 +233,13 @@
         encodeURIComponent(webDeepLink) +
         ";end";
 
-      const browserIntentLink =
+      // Forces the link to open in Chrome itself, not in the AppSheet app
+      const chromeIntentLink =
         "intent://" +
         hostAndPath +
         "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
         encodeURIComponent(webDeepLink) +
         ";end";
-
-      const isAndroid = /Android/i.test(navigator.userAgent);
 
       numberChooser.style.display = "none";
 
@@ -251,7 +250,7 @@
       openAppBtn.href = intentLink;
       openAppBtn.style.display = "block";
 
-      browserFallback.href = isAndroid ? browserIntentLink : webDeepLink;
+      browserFallback.href = chromeIntentLink;
       browserFallback.style.display = "block";
 
       const canAutoLaunch =
