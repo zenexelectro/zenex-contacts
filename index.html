@@ -172,9 +172,7 @@
   </div>
 
   <script>
-    // Paste your AppSheet Browser Link inside the double quotes below
-    const APP_BROWSER_LINK = "https://www.appsheet.com/start/b45db3f6-e5ba-4434-91e8-d07cf02cc1bc/"
-;
+    const APP_BROWSER_LINK = "https://www.appsheet.com/start/b45db3f6-e5ba-4434-91e8-d07cf02cc1bc";
     const FORM_VIEW_NAME = "AC Service Tracker_Form";
 
     const pickBtn = document.getElementById("pickBtn");
@@ -223,13 +221,11 @@
       const webDeepLink = baseLink + formHash;
       const hostAndPath = webDeepLink.replace(/^https?:\/\//i, "");
 
-      // Android Intent URL to open the native AppSheet app directly
+      // Browser fallback removed so Chrome never redirects to browser on timeout
       const intentLink =
         "intent://" +
         hostAndPath +
-        "#Intent;scheme=https;package=com.appsheet.whitelabel;S.browser_fallback_url=" +
-        encodeURIComponent(webDeepLink) +
-        ";end";
+        "#Intent;scheme=https;package=com.appsheet.whitelabel;end";
 
       numberChooser.style.display = "none";
 
@@ -243,18 +239,19 @@
       browserFallback.href = webDeepLink;
       browserFallback.style.display = "inline-block";
 
-      setStatus("Opening AppSheet... Tap the green button above if it doesn't open automatically.", "success");
+      const canAutoLaunch =
+        Boolean(navigator.userActivation && navigator.userActivation.isActive);
 
-      window.location.href = intentLink;
+      if (canAutoLaunch) {
+        setStatus("Opening AppSheet app...", "success");
+        window.location.href = intentLink;
+      } else {
+        setStatus("Contact selected! Tap the green button above to open in AppSheet.", "success");
+      }
     }
 
     pickBtn.addEventListener("click", async () => {
       resetUI();
-
-      if (!APP_BROWSER_LINK || APP_BROWSER_LINK.includes("PASTE_YOUR_BROWSER_LINK_HERE")) {
-        setStatus("Setup required: Replace PASTE_YOUR_BROWSER_LINK_HERE with your AppSheet Browser Link.", "error");
-        return;
-      }
 
       if (!("contacts" in navigator && "ContactsManager" in window)) {
         setStatus("Contact Picker is not supported in this browser. Tap the menu (⋮) and choose 'Open in Chrome' on Android.", "error");
