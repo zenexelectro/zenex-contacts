@@ -226,6 +226,7 @@
       const webDeepLink = baseLink + formHash;
       const hostAndPath = webDeepLink.replace(/^https?:\/\//i, "");
 
+      // Opens directly in the AppSheet app
       const intentLink =
         "intent://" +
         hostAndPath +
@@ -233,11 +234,11 @@
         encodeURIComponent(webDeepLink) +
         ";end";
 
-      // Forces the link to open in Chrome itself, not in the AppSheet app
-      const chromeIntentLink =
+      // Uses fallback URL so Chrome stays in the browser tab instead of launching the AppSheet app
+      const browserIntentLink =
         "intent://" +
         hostAndPath +
-        "#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=" +
+        "#Intent;scheme=https;package=com.appsheet.browser.fallback;S.browser_fallback_url=" +
         encodeURIComponent(webDeepLink) +
         ";end";
 
@@ -250,7 +251,7 @@
       openAppBtn.href = intentLink;
       openAppBtn.style.display = "block";
 
-      browserFallback.href = chromeIntentLink;
+      browserFallback.href = browserIntentLink;
       browserFallback.style.display = "block";
 
       const canAutoLaunch =
