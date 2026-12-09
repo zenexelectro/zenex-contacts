@@ -1,10 +1,14 @@
 <!DOCTYPE html>
-<html lang="ml">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#121212" />
   <title>ZENEX Contact Picker</title>
   <style>
+    * {
+      box-sizing: border-box;
+    }
     body {
       margin: 0;
       min-height: 100vh;
@@ -13,57 +17,247 @@
       justify-content: center;
       background: #121212;
       color: #ffffff;
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, Roboto, sans-serif;
       padding: 20px;
       text-align: center;
-      box-sizing: border-box;
     }
     .card {
       background: #1e1e1e;
+      border: 1px solid #2e2e2e;
       padding: 28px 22px;
       border-radius: 16px;
       width: 100%;
       max-width: 360px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.5);
     }
-    h2 { margin: 0 0 10px; font-size: 20px; }
-    .brand { color: #ff5252; }
-    p { color: #bdbdbd; font-size: 14px; margin: 0 0 22px; line-height: 1.5; }
-    button {
+    h2 {
+      margin: 0 0 8px;
+      font-size: 21px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .brand {
+      color: #ff5252;
+    }
+    .subtitle {
+      color: #b0b0b0;
+      font-size: 14px;
+      margin: 0 0 22px;
+      line-height: 1.5;
+    }
+    button,
+    .open-btn {
+      display: block;
       width: 100%;
-      padding: 15px;
-      font-size: 16px;
+      padding: 14px 16px;
+      font-size: 15px;
       font-weight: 600;
       color: #ffffff;
       background: #2196f3;
       border: none;
       border-radius: 10px;
       cursor: pointer;
+      text-decoration: none;
+      transition: background 0.15s ease, transform 0.1s ease;
     }
-    button:active { background: #1976d2; }
-    #status { margin-top: 16px; font-size: 13px; color: #ffab91; line-height: 1.5; }
+    button:active,
+    .open-btn:active {
+      transform: scale(0.98);
+    }
+    #pickBtn:active {
+      background: #1976d2;
+    }
+    .open-btn {
+      margin-top: 14px;
+      background: #2e7d32;
+      display: none;
+    }
+    .open-btn:active {
+      background: #1b5e20;
+    }
+    #numberChooser {
+      display: none;
+      margin-top: 18px;
+      text-align: left;
+    }
+    .chooser-title {
+      font-size: 13px;
+      color: #bdbdbd;
+      margin: 0 0 10px;
+      text-align: center;
+    }
+    .number-btn {
+      background: #2a2a2a;
+      border: 1px solid #3f3f3f;
+      color: #ffffff;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+    .number-btn:active {
+      background: #383838;
+    }
+    #pickedInfo {
+      margin-top: 18px;
+      padding: 12px 14px;
+      background: #262626;
+      border: 1px solid #333333;
+      border-radius: 10px;
+      display: none;
+      text-align: left;
+    }
+    .picked-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #9e9e9e;
+      margin-bottom: 4px;
+    }
+    .picked-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #ffffff;
+      word-break: break-word;
+    }
+    .picked-phone {
+      font-size: 14px;
+      color: #81d4fa;
+      margin-top: 3px;
+    }
+    #browserFallback {
+      display: none;
+      margin-top: 12px;
+      font-size: 13px;
+      color: #90caf9;
+      text-decoration: underline;
+    }
+    #status {
+      margin-top: 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      min-height: 18px;
+    }
+    .status-error {
+      color: #ffab91;
+    }
+    .status-success {
+      color: #69f0ae;
+    }
+    .status-info {
+      color: #bdbdbd;
+    }
   </style>
 </head>
 <body>
   <div class="card">
     <h2><span class="brand">ZENEX</span> AC Tracker</h2>
-    <p>ഈ ഫോണിലെ കോൺടാക്ട് ലിസ്റ്റിൽ നിന്ന് കസ്റ്റമറെ തിരഞ്ഞെടുക്കുക</p>
-    <button id="pickBtn" type="button">📞 ഫോൺ കോൺടാക്ട് തുറക്കുക</button>
+    <p class="subtitle">Select a customer from your phone's contacts to auto-fill the service form.</p>
+
+    <button id="pickBtn" type="button">📞 Select Phone Contact</button>
+
+    <div id="numberChooser">
+      <p class="chooser-title">Multiple numbers found. Choose one:</p>
+      <div id="numberList"></div>
+    </div>
+
+    <div id="pickedInfo">
+      <div class="picked-label">Selected Contact</div>
+      <div id="pickedName" class="picked-name"></div>
+      <div id="pickedPhone" class="picked-phone"></div>
+    </div>
+
+    <a id="openAppBtn" class="open-btn" href="#">✅ Open in AppSheet App</a>
+    <a id="browserFallback" href="#">Open in browser instead</a>
+
     <div id="status"></div>
   </div>
 
   <script>
-    // ഘട്ടം 1-ൽ കോപ്പി ചെയ്ത Browser Link താഴെ ഡബിൾ ക്വോട്ടിനുള്ളിൽ പേസ്റ്റ് ചെയ്യുക
-    const APP_BROWSER_LINK = "https://www.appsheet.com/start/b45db3f6-e5ba-4434-91e8-d07cf02cc1bc";
+    // Paste your AppSheet Browser Link inside the double quotes below
+    const APP_BROWSER_LINK = "https://www.appsheet.com/start/b45db3f6-e5ba-4434-91e8-d07cf02cc1bc/"
+;
     const FORM_VIEW_NAME = "AC Service Tracker_Form";
 
     const pickBtn = document.getElementById("pickBtn");
+    const numberChooser = document.getElementById("numberChooser");
+    const numberList = document.getElementById("numberList");
+    const pickedInfo = document.getElementById("pickedInfo");
+    const pickedName = document.getElementById("pickedName");
+    const pickedPhone = document.getElementById("pickedPhone");
+    const openAppBtn = document.getElementById("openAppBtn");
+    const browserFallback = document.getElementById("browserFallback");
     const statusEl = document.getElementById("status");
 
+    function setStatus(message, type = "info") {
+      statusEl.textContent = message;
+      statusEl.className = message ? `status-${type}` : "";
+    }
+
+    function resetUI() {
+      setStatus("");
+      numberChooser.style.display = "none";
+      numberList.textContent = "";
+      pickedInfo.style.display = "none";
+      openAppBtn.style.display = "none";
+      browserFallback.style.display = "none";
+    }
+
+    function sanitizePhone(raw) {
+      return String(raw || "")
+        .trim()
+        .replace(/(?!^\+)[^\d]/g, "");
+    }
+
+    function launchAppSheet(name, phone) {
+      const defaults = {
+        "Customer & Place": name,
+        "Phone": phone
+      };
+
+      const baseLink = APP_BROWSER_LINK.trim().split("#")[0];
+      const formHash =
+        "#control=" +
+        encodeURIComponent(FORM_VIEW_NAME) +
+        "&page=form&defaults=" +
+        encodeURIComponent(JSON.stringify(defaults));
+
+      const webDeepLink = baseLink + formHash;
+      const hostAndPath = webDeepLink.replace(/^https?:\/\//i, "");
+
+      // Android Intent URL to open the native AppSheet app directly
+      const intentLink =
+        "intent://" +
+        hostAndPath +
+        "#Intent;scheme=https;package=com.appsheet.whitelabel;S.browser_fallback_url=" +
+        encodeURIComponent(webDeepLink) +
+        ";end";
+
+      numberChooser.style.display = "none";
+
+      pickedName.textContent = name || "Unnamed Contact";
+      pickedPhone.textContent = phone || "No phone number";
+      pickedInfo.style.display = "block";
+
+      openAppBtn.href = intentLink;
+      openAppBtn.style.display = "block";
+
+      browserFallback.href = webDeepLink;
+      browserFallback.style.display = "inline-block";
+
+      setStatus("Opening AppSheet... Tap the green button above if it doesn't open automatically.", "success");
+
+      window.location.href = intentLink;
+    }
+
     pickBtn.addEventListener("click", async () => {
+      resetUI();
+
+      if (!APP_BROWSER_LINK || APP_BROWSER_LINK.includes("PASTE_YOUR_BROWSER_LINK_HERE")) {
+        setStatus("Setup required: Replace PASTE_YOUR_BROWSER_LINK_HERE with your AppSheet Browser Link.", "error");
+        return;
+      }
+
       if (!("contacts" in navigator && "ContactsManager" in window)) {
-        statusEl.textContent =
-          "ഈ ബ്രൗസറിൽ Contact Picker സപ്പോർട്ട് ഇല്ല. മുകളിലെ മൂന്ന് കുത്തിൽ (⋮) തൊട്ട് 'Open in Chrome' കൊടുക്കുക.";
+        setStatus("Contact Picker is not supported in this browser. Tap the menu (⋮) and choose 'Open in Chrome' on Android.", "error");
         return;
       }
 
@@ -73,37 +267,36 @@
         });
 
         if (!contacts || contacts.length === 0) {
-          statusEl.textContent = "കോൺടാക്ട് തിരഞ്ഞെടുത്തില്ല.";
+          setStatus("No contact selected.", "info");
           return;
         }
 
         const rawName = (contacts[0].name && contacts[0].name[0])
           ? contacts[0].name[0].trim()
           : "";
-        const rawPhone = (contacts[0].tel && contacts[0].tel[0])
-          ? contacts[0].tel[0]
-          : "";
-        const cleanPhone = rawPhone.replace(/[^\d+]/g, "");
 
-        const defaults = {
-          "Customer & Place": rawName,
-          "Phone": cleanPhone
-        };
+        const rawPhones = Array.isArray(contacts[0].tel) ? contacts[0].tel : [];
+        const uniquePhones = [...new Set(rawPhones.map(sanitizePhone).filter(Boolean))];
 
-        const baseLink = APP_BROWSER_LINK.trim().split("#")[0];
-        const deepLink =
-          baseLink +
-          "#view=" +
-          encodeURIComponent(FORM_VIEW_NAME) +
-          "&defaults=" +
-          encodeURIComponent(JSON.stringify(defaults));
-
-        statusEl.style.color = "#69f0ae";
-        statusEl.textContent = "AppSheet ഫോമിലേക്ക് മാറുന്നു...";
-        window.location.href = deepLink;
+        if (uniquePhones.length === 0) {
+          launchAppSheet(rawName, "");
+        } else if (uniquePhones.length === 1) {
+          launchAppSheet(rawName, uniquePhones[0]);
+        } else {
+          uniquePhones.forEach((phone) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "number-btn";
+            btn.textContent = phone;
+            btn.addEventListener("click", () => launchAppSheet(rawName, phone));
+            numberList.appendChild(btn);
+          });
+          numberChooser.style.display = "block";
+          setStatus(`Select a number for ${rawName || "this contact"}.`, "info");
+        }
       } catch (err) {
         if (err.name !== "AbortError") {
-          statusEl.textContent = "തടസ്സം: " + err.message;
+          setStatus("Error: " + err.message, "error");
         }
       }
     });
