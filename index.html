@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZENEX Contact Picker</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #121212;
+      color: #ffffff;
+      font-family: system-ui, -apple-system, sans-serif;
+      padding: 20px;
+      text-align: center;
+      box-sizing: border-box;
+    }
+    .card {
+      background: #1e1e1e;
+      padding: 28px 22px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+    h2 { margin: 0 0 10px; font-size: 20px; }
+    .brand { color: #ff5252; }
+    p { color: #bdbdbd; font-size: 14px; margin: 0 0 22px; line-height: 1.5; }
+    button {
+      width: 100%;
+      padding: 15px;
+      font-size: 16px;
+      font-weight: 600;
+      color: #ffffff;
+      background: #2196f3;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+    button:active { background: #1976d2; }
+    #status { margin-top: 16px; font-size: 13px; color: #ffab91; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2><span class="brand">ZENEX</span> AC Tracker</h2>
+    <p>ഈ ഫോണിലെ കോൺടാക്ട് ലിസ്റ്റിൽ നിന്ന് കസ്റ്റമറെ തിരഞ്ഞെടുക്കുക</p>
+    <button id="pickBtn" type="button">📞 ഫോൺ കോൺടാക്ട് തുറക്കുക</button>
+    <div id="status"></div>
+  </div>
+
+  <script>
+    // ഘട്ടം 1-ൽ കോപ്പി ചെയ്ത Browser Link താഴെ ഡബിൾ ക്വോട്ടിനുള്ളിൽ പേസ്റ്റ് ചെയ്യുക
+    const APP_BROWSER_LINK = "https://www.appsheet.com/start/b45db3f6-e5ba-4434-91e8-d07cf02cc1bc";
+    const FORM_VIEW_NAME = "AC Service Tracker_Form";
+
+    const pickBtn = document.getElementById("pickBtn");
+    const statusEl = document.getElementById("status");
+
+    pickBtn.addEventListener("click", async () => {
+      if (!("contacts" in navigator && "ContactsManager" in window)) {
+        statusEl.textContent =
+          "ഈ ബ്രൗസറിൽ Contact Picker സപ്പോർട്ട് ഇല്ല. മുകളിലെ മൂന്ന് കുത്തിൽ (⋮) തൊട്ട് 'Open in Chrome' കൊടുക്കുക.";
+        return;
+      }
+
+      try {
+        const contacts = await navigator.contacts.select(["name", "tel"], {
+          multiple: false
+        });
+
+        if (!contacts || contacts.length === 0) {
+          statusEl.textContent = "കോൺടാക്ട് തിരഞ്ഞെടുത്തില്ല.";
+          return;
+        }
+
+        const rawName = (contacts[0].name && contacts[0].name[0])
+          ? contacts[0].name[0].trim()
+          : "";
+        const rawPhone = (contacts[0].tel && contacts[0].tel[0])
+          ? contacts[0].tel[0]
+          : "";
+        const cleanPhone = rawPhone.replace(/[^\d+]/g, "");
+
+        const defaults = {
+          "Customer & Place": rawName,
+          "Phone": cleanPhone
+        };
+
+        const baseLink = APP_BROWSER_LINK.trim().split("#")[0];
+        const deepLink =
+          baseLink +
+          "#view=" +
+          encodeURIComponent(FORM_VIEW_NAME) +
+          "&defaults=" +
+          encodeURIComponent(JSON.stringify(defaults));
+
+        statusEl.style.color = "#69f0ae";
+        statusEl.textContent = "AppSheet ഫോമിലേക്ക് മാറുന്നു...";
+        window.location.href = deepLink;
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          statusEl.textContent = "തടസ്സം: " + err.message;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
